@@ -103,7 +103,7 @@ This is the current OHLCV Historical endpoint. The older `GET /v2/cryptocurrency
 |------|------|----------|-------------|
 | id | string | Conditional | One CMC cryptocurrency ID, e.g. `1` |
 | slug | string | Conditional | One cryptocurrency slug, e.g. `bitcoin` |
-| interval | string | Yes | Candle period: `15m`, `1h`, `4h`, `1d`, `1w` (weeks start Monday), `1M` (calendar month). Case-sensitive: `1m` is not accepted |
+| interval | string | Yes | Candle period: `1m` (minute), `15m`, `1h`, `4h`, `1d`, `1w` (weeks start Monday), `1M` (calendar month). Case-sensitive: `1m` is one minute and `1M` is one month |
 | time_start | string | No | Start of the window, inclusive (Unix timestamp or ISO 8601), rounded down to the start of its period |
 | time_end | string | No | End of the window, inclusive (Unix timestamp or ISO 8601) |
 | count | integer | No | Number of candles, 1 to 10000. Defaults to 10 unless you send both `time_start` and `time_end` |
@@ -135,11 +135,11 @@ To get a full date range, send `time_start` and `time_end` without `count`.
 | 1 | highPrice | Highest price in the period |
 | 2 | lowPrice | Lowest price in the period |
 | 3 | closePrice | Close price |
-| 4 | volume | Trading volume in the period |
+| 4 | volume | Trading volume in the period for `1d`, `1w` and `1M`. For `1m`, `15m`, `1h` and `4h`, the rolling 24-hour volume at the close of the period |
 | 5 | marketcap | Market cap at the close |
 | 6 | openTime | Start of the period (ISO 8601, UTC) |
-| 7 | highTime | Time of the high |
-| 8 | lowTime | Time of the low |
+| 7 | highTime | Time of the high, to the minute. `null` for `1m` |
+| 8 | lowTime | Time of the low, to the minute. `null` for `1m` |
 | 9 | closeTime | End of the period, e.g. `2025-01-02T23:59:59.999Z` |
 
 A value that isn't available is `null` in its position. Periods with no data, future periods and the period that is still open are left out, so a window with no data returns an empty `data` array.
@@ -149,6 +149,10 @@ A value that isn't available is `null` in its position. Periods with no data, fu
 ```bash
 # Last 30 daily candles
 curl -X GET "https://pro-api.coinmarketcap.com/v5/cryptocurrency/ohlcv/historical?id=1&interval=1d&count=30" \
+  -H "X-CMC_PRO_API_KEY: your-api-key"
+
+# Last 60 one-minute candles
+curl -X GET "https://pro-api.coinmarketcap.com/v5/cryptocurrency/ohlcv/historical?id=1&interval=1m&count=60" \
   -H "X-CMC_PRO_API_KEY: your-api-key"
 
 # Hourly candles for the last 7 days (intraday history depends on your plan)
@@ -202,14 +206,14 @@ curl -X GET "https://pro-api.coinmarketcap.com/v5/cryptocurrency/ohlcv/historica
 
 ### Important Notes
 
-1. **Plans**: Startup and above. Intraday (`15m`, `1h`, `4h`) history: Startup 1 month, Growth 3 months, Professional 12 months, Enterprise from 2010. Daily (`1d`, `1w`, `1M`) history from 2010 on every plan that has the endpoint.
+1. **Plans**: Startup and above. Intraday (`1m`, `15m`, `1h`, `4h`) history: Startup 1 month, Growth 3 months, Professional 12 months, Enterprise from 2024 for `1m` and from 2010 for `15m` to `4h`. Daily (`1d`, `1w`, `1M`) history from 2010 on every plan that has the endpoint. `1m` history starts at 2024-01-09 14:45 UTC.
 
 2. **Credit usage**: 1 credit per 100 candles returned, rounded up. A request that returns no candles costs 0 credits.
 
-3. **Time alignment**: Candles align to UTC boundaries. `1d` candles open at 00:00 UTC, `1w` on Mondays, `1M` on the first day of the month.
+3. **Time alignment**: Candles align to UTC boundaries. `1d` candles open at 00:00 UTC, `1w` on Mondays, `1M` on the first day of the month. A `1m` candle appears about 20 seconds after its minute ends.
 
 4. **Completed periods only**: Each candle is returned once its period has closed.
 
-5. **Volume calculation**: Volume is total trading volume across all exchanges tracked by CMC during the period.
+5. **Volume calculation**: Volume is trading volume across all exchanges tracked by CMC. For `1d`, `1w` and `1M` it covers the period; for `1m`, `15m`, `1h` and `4h` it is the rolling 24-hour volume at the close of the period.
 
 6. **Missing data**: Handle `null` values in a candle row in your code.
