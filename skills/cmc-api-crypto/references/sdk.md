@@ -50,6 +50,9 @@ TypeScript methods hang off `cmc.api`, Python and Go methods off the client: `cm
 | `GET /v2/cryptocurrency/price-performance-stats/latest` | Price Performance Stats | `cryptocurrency.priceperformancestatsLatest` | `cryptocurrency.priceperformancestats_latest` | `Cryptocurrency.PriceperformancestatsLatest` | No |
 | `GET /v3/cryptocurrency/quotes/latest` | Quotes Latest | `cryptocurrency.quotesLatest` | `cryptocurrency.quotes_latest` | `Cryptocurrency.QuotesLatest` | Yes |
 | `GET /v3/cryptocurrency/quotes/historical` | Quotes Historical | `cryptocurrency.quotesHistorical` | `cryptocurrency.quotes_historical` | `Cryptocurrency.QuotesHistorical` | No |
+| `GET /v5/cryptocurrency/token-unlocks/list` | Token Unlocks List | `cryptocurrency.tokenUnlocksList` | `cryptocurrency.token_unlocks_list` | `Cryptocurrency.TokenUnlocksList` | No |
+| `GET /v5/cryptocurrency/token-unlocks/latest` | Token Unlocks Latest | `cryptocurrency.tokenUnlocksLatest` | `cryptocurrency.token_unlocks_latest` | `Cryptocurrency.TokenUnlocksLatest` | No |
+| `GET /v5/cryptocurrency/token-unlocks/allocations` | Token Unlock Allocations | `cryptocurrency.tokenUnlocksAllocations` | `cryptocurrency.token_unlocks_allocations` | `Cryptocurrency.TokenUnlocksAllocations` | No |
 
 Two endpoints in this skill have newer versions:
 
