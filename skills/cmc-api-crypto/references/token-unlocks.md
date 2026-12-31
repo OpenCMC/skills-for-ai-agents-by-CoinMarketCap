@@ -2,7 +2,15 @@
 
 Token unlock (vesting) schedules: how much of a coin's max supply is unlocked, still locked or not covered by a schedule, the next unlock with its value, and how the supply splits between allocations such as Investors or Team. This is the data on the [CoinMarketCap Token Unlocks page](https://coinmarketcap.com/token-unlocks/) and on the Token Unlocks tab of a coin page.
 
-All three endpoints are available on the Startup plan and above. Lower plans get error `1006`.
+All five endpoints are available on the Startup plan and above. Lower plans get error `1006`.
+
+Which endpoint to use:
+
+- **Token Unlocks List**: which coins unlock next, across the market.
+- **Token Unlocks Latest**: the unlock state and next unlock of the coins you name.
+- **Token Unlock Allocations**: how the supply splits between investors, team and others.
+- **Token Unlock Events**: every upcoming or past unlock of one coin, with its value.
+- **Token Unlock Schedule**: how much of one coin is unlocked by a given date.
 
 Units used by every endpoint:
 
@@ -251,9 +259,97 @@ A real response, shortened to two allocations:
 
 ---
 
+## Token Unlock Events
+
+**Path:** `GET /v5/cryptocurrency/token-unlocks/events`
+
+**Description:** The unlock events of one coin, upcoming or past, each with its date, size, split between allocations and value. By default it returns upcoming events, soonest first. Small unlocks are left out unless you pass `include_small_unlocks=true`.
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| crypto_id | string | Conditional | One CMC ID, e.g. `30171` |
+| crypto_slug | string | Conditional | One slug, e.g. `ethena` |
+| symbol | string | Conditional | One symbol, e.g. `ENA`. If several coins with an unlock schedule share it, the one with the highest market cap is used |
+| type | string | No | `upcoming` (default, soonest first) or `past` (most recent first) |
+| include_small_unlocks | boolean | No | `true` includes small unlocks. Default: `false` |
+| start | integer | No | 1-based offset. Default: 1 |
+| limit | integer | No | Number of results, 1 to 250. Default: 100 |
+| convert | string | No | Comma-separated currency symbols: up to 120, or up to 3 with `type=past`. Default: `USD` |
+| convert_id | string | No | Same as `convert`, by CMC currency ID. Cannot be used with `convert` |
+
+**Note:** Exactly one of `crypto_id`, `crypto_slug` or `symbol` is required, with a single value.
+
+### Response Fields
+
+| Field | Description |
+|-------|-------------|
+| crypto_id, name, symbol, slug | The coin |
+| events[].date, amount, amount_percentage, is_small_unlock | When, how many tokens, and the share of supply in percentage points |
+| events[].allocations[] | `allocation_name`, `vesting_type` and `amount` |
+| events[].quotes[] | `crypto_id` and `symbol` of the convert currency, `value` and `last_updated` (the time of the price used) |
+| total_size, has_more | Paging. `events` is empty when the coin has no events of this type |
+
+Upcoming events are valued at the current price. Past events are valued at the price at or just before the unlock. `value` is `null` when there is no price for that time.
+
+### Example
+
+```bash
+# Upcoming unlocks of Ethena
+curl -X GET "https://pro-api.coinmarketcap.com/v5/cryptocurrency/token-unlocks/events?crypto_id=30171" \
+  -H "X-CMC_PRO_API_KEY: your-api-key"
+
+# Past unlocks of Arbitrum, most recent first
+curl -X GET "https://pro-api.coinmarketcap.com/v5/cryptocurrency/token-unlocks/events?crypto_id=11841&type=past" \
+  -H "X-CMC_PRO_API_KEY: your-api-key"
+```
+
+---
+
+## Token Unlock Schedule
+
+**Path:** `GET /v5/cryptocurrency/token-unlocks/schedule`
+
+**Description:** How many tokens of one coin are unlocked at each point in time, past and future, in total and per allocation. Each point is a running total that includes every unlock up to that time, small ones too. Points fall on 00:00 UTC, oldest first.
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| crypto_id | string | Conditional | One CMC ID, e.g. `11841` |
+| crypto_slug | string | Conditional | One slug, e.g. `arbitrum` |
+| symbol | string | Conditional | One symbol, e.g. `ARB` |
+| time_start | string | No | Start of the range, inclusive: ISO 8601 or `YYYY-MM-DD`. Can be in the future |
+| time_end | string | No | End of the range, inclusive. Can be in the future |
+| interval | string | No | `1w` (default, Mondays) or `1d` |
+
+**Note:** Exactly one of `crypto_id`, `crypto_slug` or `symbol` is required. This endpoint returns no prices.
+
+Without dates, `1w` returns the whole schedule. `1d` covers at most 366 days per request, and without dates it returns the 183 days before today to the 182 days after. A range outside the schedule returns an empty `points` array, not an error.
+
+### Response Fields
+
+| Field | Description |
+|-------|-------------|
+| crypto_id, name, symbol, slug | The coin |
+| allocation_names[] | The coin's allocations, in the order used in every point |
+| points[].date, unlocked_amount | Time of the point and total tokens unlocked up to then |
+| points[].allocations[] | `allocation_name` and `unlocked_amount` |
+
+### Example
+
+```bash
+# How much of Arbitrum is unlocked each week around the new year
+curl -X GET "https://pro-api.coinmarketcap.com/v5/cryptocurrency/token-unlocks/schedule?crypto_id=11841&time_start=2026-12-21&time_end=2027-01-18" \
+  -H "X-CMC_PRO_API_KEY: your-api-key"
+```
+
+---
+
 ### Important Notes
 
 1. **Plans**: Startup, Growth, Professional and Enterprise.
-2. **Credit usage**: 1 credit per 100 coins returned, rounded up, plus 1 credit per `convert` / `convert_id` value beyond the first (List and Latest).
+2. **Credit usage**: 1 credit per 100 coins (List, Latest, Allocations) or 100 events (Events) returned, rounded up, plus 1 credit per `convert` / `convert_id` value beyond the first (List, Latest, Events). Schedule costs 1 credit per request.
 3. **Freshness**: Updated every 60 seconds or faster. `schedule_last_updated` shows when the coin's schedule last changed.
-4. **Small unlocks**: List and Latest skip small unlocks in `next_unlock` unless you pass `include_small_unlocks=true`. Allocations always count every unlock.
+4. **Small unlocks**: List and Latest skip small unlocks in `next_unlock`, and Events leaves them out, unless you pass `include_small_unlocks=true`. Allocations and Schedule always count every unlock.

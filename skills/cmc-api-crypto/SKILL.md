@@ -37,7 +37,7 @@ When the user wants a script, an app or an integration rather than a one-off loo
 
 - JavaScript / TypeScript: `npm install @coinmarketcap/sdk`
 - Python: `pip install coinmarketcap-sdk`, imported as `coinmarketcap`
-- Go: `go get github.com/OpenCMC/coinmarketcap-api-go/v6`, imported as `coinmarketcap`
+- Go: `go get github.com/OpenCMC/coinmarketcap-api-go/v7`, imported as `coinmarketcap`
 
 ```typescript
 import { CoinMarketCap } from "@coinmarketcap/sdk";
@@ -62,7 +62,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/OpenCMC/coinmarketcap-api-go/v6"
+	"github.com/OpenCMC/coinmarketcap-api-go/v7"
 )
 
 cmc, err := coinmarketcap.New(coinmarketcap.WithAPIKey(os.Getenv("CMC_PRO_API_KEY")))
@@ -119,6 +119,8 @@ See [use-cases.md](references/use-cases.md) for goal-based guidance on which end
 | GET /v5/cryptocurrency/token-unlocks/list | Coins with unlock schedules, sorted by next unlock | [token-unlocks.md](references/token-unlocks.md) |
 | GET /v5/cryptocurrency/token-unlocks/latest | Unlock state and next unlock for given coins | [token-unlocks.md](references/token-unlocks.md) |
 | GET /v5/cryptocurrency/token-unlocks/allocations | Supply split by allocation and how much has unlocked | [token-unlocks.md](references/token-unlocks.md) |
+| GET /v5/cryptocurrency/token-unlocks/events | Upcoming or past unlocks of one coin, with their value | [token-unlocks.md](references/token-unlocks.md) |
+| GET /v5/cryptocurrency/token-unlocks/schedule | Tokens unlocked over time for one coin, past and future | [token-unlocks.md](references/token-unlocks.md) |
 
 ## Common Workflows
 
