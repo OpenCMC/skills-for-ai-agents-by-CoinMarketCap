@@ -6,7 +6,7 @@ Use the official SDKs when you write code for the user. They are generated from 
 |----------|---------|--------|
 | JavaScript / TypeScript | `npm install @coinmarketcap/sdk` | `import { CoinMarketCap } from "@coinmarketcap/sdk"` |
 | Python 3.10+ | `pip install coinmarketcap-sdk` | `from coinmarketcap import CoinMarketCap` |
-| Go 1.24+ | `go get github.com/OpenCMC/coinmarketcap-api-go/v6` | `import "github.com/OpenCMC/coinmarketcap-api-go/v6"` (package `coinmarketcap`) |
+| Go 1.24+ | `go get github.com/OpenCMC/coinmarketcap-api-go/v7` | `import "github.com/OpenCMC/coinmarketcap-api-go/v7"` (package `coinmarketcap`) |
 
 ## Create a client
 
@@ -50,6 +50,11 @@ TypeScript methods hang off `cmc.api`, Python and Go methods off the client: `cm
 | `GET /v2/cryptocurrency/price-performance-stats/latest` | Price Performance Stats | `cryptocurrency.priceperformancestatsLatest` | `cryptocurrency.priceperformancestats_latest` | `Cryptocurrency.PriceperformancestatsLatest` | No |
 | `GET /v3/cryptocurrency/quotes/latest` | Quotes Latest | `cryptocurrency.quotesLatest` | `cryptocurrency.quotes_latest` | `Cryptocurrency.QuotesLatest` | Yes |
 | `GET /v3/cryptocurrency/quotes/historical` | Quotes Historical | `cryptocurrency.quotesHistorical` | `cryptocurrency.quotes_historical` | `Cryptocurrency.QuotesHistorical` | No |
+| `GET /v5/cryptocurrency/token-unlocks/list` | Token Unlocks List | `cryptocurrency.tokenUnlocksList` | `cryptocurrency.token_unlocks_list` | `Cryptocurrency.TokenUnlocksList` | No |
+| `GET /v5/cryptocurrency/token-unlocks/latest` | Token Unlocks Latest | `cryptocurrency.tokenUnlocksLatest` | `cryptocurrency.token_unlocks_latest` | `Cryptocurrency.TokenUnlocksLatest` | No |
+| `GET /v5/cryptocurrency/token-unlocks/allocations` | Token Unlock Allocations | `cryptocurrency.tokenUnlocksAllocations` | `cryptocurrency.token_unlocks_allocations` | `Cryptocurrency.TokenUnlocksAllocations` | No |
+| `GET /v5/cryptocurrency/token-unlocks/events` | Token Unlock Events | `cryptocurrency.tokenUnlocksEvents` | `cryptocurrency.token_unlocks_events` | `Cryptocurrency.TokenUnlocksEvents` | No |
+| `GET /v5/cryptocurrency/token-unlocks/schedule` | Token Unlock Schedule | `cryptocurrency.tokenUnlocksSchedule` | `cryptocurrency.token_unlocks_schedule` | `Cryptocurrency.TokenUnlocksSchedule` | No |
 
 Two endpoints in this skill have newer versions:
 

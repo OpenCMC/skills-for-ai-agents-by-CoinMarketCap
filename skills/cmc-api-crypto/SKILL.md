@@ -1,9 +1,9 @@
 ---
 name: cmc-api-crypto
 description: |
-  API reference for CoinMarketCap cryptocurrency endpoints including quotes, listings, OHLCV, trending, and categories.
+  API reference for CoinMarketCap cryptocurrency endpoints including quotes, listings, OHLCV, trending, categories, and token unlocks.
   Use this skill whenever the user mentions CMC API, asks how to get crypto data programmatically, wants to build price integrations, or needs REST endpoint documentation. This is the go-to reference for any CMC cryptocurrency API question.
-  Trigger: "CMC API", "coinmarketcap api", "coinmarketcap sdk", "crypto price API", "get bitcoin price via API", "/cmc-api-crypto"
+  Trigger: "CMC API", "coinmarketcap api", "coinmarketcap sdk", "crypto price API", "get bitcoin price via API", "token unlocks API", "vesting schedule API", "/cmc-api-crypto"
 user-invocable: true
 allowed-tools:
   - Bash
@@ -37,7 +37,7 @@ When the user wants a script, an app or an integration rather than a one-off loo
 
 - JavaScript / TypeScript: `npm install @coinmarketcap/sdk`
 - Python: `pip install coinmarketcap-sdk`, imported as `coinmarketcap`
-- Go: `go get github.com/OpenCMC/coinmarketcap-api-go/v6`, imported as `coinmarketcap`
+- Go: `go get github.com/OpenCMC/coinmarketcap-api-go/v7`, imported as `coinmarketcap`
 
 ```typescript
 import { CoinMarketCap } from "@coinmarketcap/sdk";
@@ -62,7 +62,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/OpenCMC/coinmarketcap-api-go/v6"
+	"github.com/OpenCMC/coinmarketcap-api-go/v7"
 )
 
 cmc, err := coinmarketcap.New(coinmarketcap.WithAPIKey(os.Getenv("CMC_PRO_API_KEY")))
@@ -116,6 +116,11 @@ See [use-cases.md](references/use-cases.md) for goal-based guidance on which end
 | GET /v2/cryptocurrency/price-performance-stats/latest | Price performance stats | [price-performance.md](references/price-performance.md) |
 | GET /v3/cryptocurrency/quotes/latest | Latest price quotes | [quotes.md](references/quotes.md) |
 | GET /v3/cryptocurrency/quotes/historical | Historical price quotes | [quotes.md](references/quotes.md) |
+| GET /v5/cryptocurrency/token-unlocks/list | Coins with unlock schedules, sorted by next unlock | [token-unlocks.md](references/token-unlocks.md) |
+| GET /v5/cryptocurrency/token-unlocks/latest | Unlock state and next unlock for given coins | [token-unlocks.md](references/token-unlocks.md) |
+| GET /v5/cryptocurrency/token-unlocks/allocations | Supply split by allocation and how much has unlocked | [token-unlocks.md](references/token-unlocks.md) |
+| GET /v5/cryptocurrency/token-unlocks/events | Upcoming or past unlocks of one coin, with their value | [token-unlocks.md](references/token-unlocks.md) |
+| GET /v5/cryptocurrency/token-unlocks/schedule | Tokens unlocked over time for one coin, past and future | [token-unlocks.md](references/token-unlocks.md) |
 
 ## Common Workflows
 
